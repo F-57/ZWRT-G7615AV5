@@ -200,16 +200,18 @@ jobs:
 
           # Theme & storage/NAS/sharing LuCI apps (no iStore; WinBox bundled as non-default theme)
           CONFIG_PACKAGE_luci-theme-argon=y
-          CONFIG_PACKAGE_luci-app-argon-config=y
-          CONFIG_PACKAGE_luci-i18n-argon-config-zh-cn=y
-          CONFIG_PACKAGE_luci-theme-winbox=y
-          CONFIG_PACKAGE_luci-theme-winbox-legacy=y
-          CONFIG_PACKAGE_luci-theme-winbox-addon-zwrt=y
-          CONFIG_PACKAGE_luci-theme-winbox-addon-lede=y
+          # CONFIG_PACKAGE_luci-app-argon-config is not set
+          # CONFIG_PACKAGE_luci-i18n-argon-config-zh-cn is not set
+          # CONFIG_PACKAGE_luci-theme-winbox is not set
+          # CONFIG_PACKAGE_luci-theme-winbox-legacy is not set
+          # CONFIG_PACKAGE_luci-theme-winbox-addon-zwrt is not set
+          # CONFIG_PACKAGE_luci-theme-winbox-addon-lede is not set
+          # CONFIG_PACKAGE_luci-theme-design is not set
+          # CONFIG_PACKAGE_luci-app-design-config is not set
           CONFIG_PACKAGE_luci-app-diskman=y
           CONFIG_PACKAGE_luci-i18n-diskman-zh-cn=y
-          CONFIG_PACKAGE_luci-app-filetransfer=y
-          CONFIG_PACKAGE_luci-i18n-filetransfer-zh-cn=y
+          # CONFIG_PACKAGE_luci-app-filetransfer is not set
+          # CONFIG_PACKAGE_luci-i18n-filetransfer-zh-cn is not set
           # CONFIG_PACKAGE_luci-app-samba4 is not set
           # CONFIG_PACKAGE_luci-i18n-samba4-zh-cn is not set
           # CONFIG_PACKAGE_luci-app-cifs-mount is not set
@@ -228,13 +230,13 @@ jobs:
           CONFIG_PACKAGE_luci-app-zte-iptv=y
           CONFIG_PACKAGE_luci-i18n-zte-iptv-zh-cn=y
           CONFIG_PACKAGE_luci-app-prism=y
-          CONFIG_PACKAGE_luci-app-flowproxy=y
+          # CONFIG_PACKAGE_luci-app-flowproxy is not set
           # CONFIG_PACKAGE_luci-app-fwupdate is not set
           CONFIG_PACKAGE_luci-app-ttyd=y
           CONFIG_PACKAGE_luci-i18n-ttyd-zh-cn=y
-          CONFIG_PACKAGE_luci-app-ddns=y
-          CONFIG_PACKAGE_luci-i18n-ddns-zh-cn=y
-          CONFIG_PACKAGE_ddns-scripts-services=y
+          # CONFIG_PACKAGE_luci-app-ddns is not set 
+          # CONFIG_PACKAGE_luci-i18n-ddns-zh-cn is not set
+          # CONFIG_PACKAGE_ddns-scripts-services is not set
           CONFIG_PACKAGE_luci-app-upnp=y
           CONFIG_PACKAGE_luci-i18n-upnp-zh-cn=y
           CONFIG_PACKAGE_luci-app-wol=y
