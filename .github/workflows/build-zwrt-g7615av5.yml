@@ -1,4 +1,4 @@
-name: Build ZWRT G7615AV5 (Full + Lite)
+name: 编译 ZWRT G7615AV5（完整版 + 精简版）
 
 on:
   workflow_dispatch:
@@ -23,24 +23,24 @@ concurrency:
 
 jobs:
   build:
-    name: Build zte_g7615av5 (Full + Lite + Transit initramfs)
+    name: 编译 zte_g7615av5（完整版 + 精简版 + 过渡镜像）
     runs-on: ubuntu-24.04
     timeout-minutes: 330
 
     steps:
-      - name: Checkout ZWRT-G7615AV5 toolkit
+      - name: 拉取 ZWRT-G7615AV5 工具包
         uses: actions/checkout@v4
         with:
           path: toolkit
 
-      - name: Free disk space on runner
+      - name: 清理运行器磁盘空间
         run: |
           df -h
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/boost
           sudo docker image prune --all --force || true
           df -h
 
-      - name: Install ZWRT build dependencies
+      - name: 安装 ZWRT 编译依赖
         run: |
           sudo apt-get update -y
           PKGS=(
@@ -62,7 +62,7 @@ jobs:
           done
           sudo apt-get install -y "${AVAIL[@]}"
 
-      - name: Clone vhu231/ZWRT-Mod (next)
+      - name: 克隆 vhu231/ZWRT-Mod（next 分支）
         run: |
           git clone --depth 1 -b next https://github.com/vhu231/ZWRT-Mod.git zwrt
           cd zwrt
@@ -72,7 +72,7 @@ jobs:
           echo "UPSTREAM_MSG=${COMMIT_MSG}" >> "$GITHUB_ENV"
           echo "Cloned vhu231/ZWRT-Mod@next (${SHORT_SHA}): ${COMMIT_MSG}"
 
-      - name: Restore dl/ source downloads
+      - name: 恢复源码下载缓存
         id: cache-dl
         uses: actions/cache/restore@v4
         with:
@@ -81,7 +81,7 @@ jobs:
           restore-keys: |
             zwrt-dl-g7615av5-
 
-      - name: Restore ccache compiler cache
+      - name: 恢复 ccache 编译缓存
         id: cache-ccache
         uses: actions/cache/restore@v4
         with:
@@ -90,7 +90,7 @@ jobs:
           restore-keys: |
             zwrt-ccache-g7615av5-
 
-      - name: Restore host tools & cross-toolchain
+      - name: 恢复主机工具与交叉工具链
         id: cache-toolchain
         uses: actions/cache/restore@v4
         with:
@@ -100,7 +100,7 @@ jobs:
             zwrt/staging_dir/toolchain-*
           key: zwrt-toolchain-g7615av5-${{ hashFiles('zwrt/tools/**', 'zwrt/toolchain/**', 'zwrt/include/toolchain-build.mk') }}
 
-      - name: Configure ccache & refresh toolchain stamps
+      - name: 配置 ccache 并刷新工具链标记
         run: |
           mkdir -p zwrt/.ccache
           CCACHE_DIR="$PWD/zwrt/.ccache" ccache -M 2G
@@ -110,7 +110,7 @@ jobs:
             find zwrt/staging_dir/host/stamp zwrt/staging_dir/toolchain-*/stamp -type f -exec touch {} + 2>/dev/null || true
           fi
 
-      - name: Build Stage 1 - Compact Transit initramfs.itb
+      - name: 阶段一：编译精简过渡镜像
         run: |
           cd zwrt
           rm -rf files package/luci-theme-winbox
@@ -138,7 +138,7 @@ jobs:
           mkdir -p ../release_assets
           cp -v bin/targets/zte/zx279133/*g7615av5*initramfs*.itb ../release_assets/zwrt-g7615av5-transit-initramfs.itb
 
-      - name: Build Stage 2 - Full edition (no iStore, reusing toolchain/kernel)
+      - name: 阶段二：编译完整版（无 iStore，复用工具链与内核）
         run: |
           cd zwrt
 
@@ -317,7 +317,7 @@ jobs:
           cp -v bin/targets/zte/zx279133/*g7615av5*squashfs-sysupgrade.bin ../release_assets/zwrt-g7615av5-full-squashfs-sysupgrade.bin
           cp -v bin/targets/zte/zx279133/*g7615av5*.manifest ../release_assets/zwrt-g7615av5-full.manifest
 
-      - name: Build Stage 3 - Lite edition (FTTR slave)
+      - name: 阶段三：编译精简版（FTTR 从光猫）
         run: |
           cd zwrt
           cp feeds.conf.orig feeds.conf.default
@@ -328,21 +328,21 @@ jobs:
           CCACHE_DIR="$PWD/.ccache" ccache -s || true
 
       # Save caches right after the build, so a later failure (release/commit) does not discard them.
-      - name: Save dl/ source downloads
+      - name: 保存源码下载缓存
         if: ${{ always() && steps.cache-dl.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v4
         with:
           path: zwrt/dl
           key: ${{ steps.cache-dl.outputs.cache-primary-key }}
 
-      - name: Save ccache compiler cache
+      - name: 保存 ccache 编译缓存
         if: ${{ always() && steps.cache-ccache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v4
         with:
           path: zwrt/.ccache
           key: ${{ steps.cache-ccache.outputs.cache-primary-key }}
 
-      - name: Save host tools & cross-toolchain
+      - name: 保存主机工具与交叉工具链
         if: ${{ always() && steps.cache-toolchain.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v4
         with:
@@ -352,7 +352,7 @@ jobs:
             zwrt/staging_dir/toolchain-*
           key: ${{ steps.cache-toolchain.outputs.cache-primary-key }}
 
-      - name: Bundle flashing tools & generate SHA256SUMS.txt
+      - name: 打包刷机工具并生成校验文件
         run: |
           cp -v toolkit/tools/zteOnu.exe release_assets/zteOnu-v3-windows-amd64.exe
           cp -v toolkit/tools/mtd_flash_aarch64 release_assets/mtd_flash_aarch64
@@ -364,14 +364,14 @@ jobs:
           ls -lh
           cat SHA256SUMS.txt
 
-      - name: Upload workflow artifacts
+      - name: 上传编译产物
         uses: actions/upload-artifact@v4
         with:
           name: zwrt-g7615av5-${{ env.UPSTREAM_SHA }}
           path: release_assets/*
           retention-days: 30
 
-      - name: Publish GitHub Release
+      - name: 发布 GitHub Release
         if: ${{ inputs.publish_release != false }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -400,7 +400,7 @@ jobs:
               --notes "${NOTES}"
           fi
 
-      - name: Commit updated firmware into repo firmware/ directory
+      - name: 把固件提交回仓库 firmware 目录
         if: ${{ inputs.commit_firmware != false }}
         run: |
           cd toolkit
