@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   build:
-    name: 编译 zte_g7615av5（完整版 + 过渡镜像）
+    name: 编译 zte_g7615av5（完整版）
     runs-on: ubuntu-24.04
     timeout-minutes: 330
 
@@ -110,35 +110,7 @@ jobs:
             find zwrt/staging_dir/host/stamp zwrt/staging_dir/toolchain-*/stamp -type f -exec touch {} + 2>/dev/null || true
           fi
 
-      - name: 阶段一：编译精简过渡镜像
-        run: |
-          cd zwrt
-          rm -rf files package/luci-theme-winbox
-          cp feeds.conf.default feeds.conf.orig
-          ./scripts/feeds update -a
-          ./scripts/feeds install -a
-
-          cat > .config <<'EOF'
-          CONFIG_TARGET_zte=y
-          CONFIG_TARGET_zte_zx279133=y
-          CONFIG_TARGET_zte_zx279133_DEVICE_zte_g7615av5=y
-          CONFIG_TARGET_ROOTFS_INITRAMFS=y
-          CONFIG_DEVEL=y
-          CONFIG_CCACHE=y
-          EOF
-          make defconfig
-          python3 scripts/zwrt-security-check.py --report tmp/security-check.txt
-          make download -j"$(nproc)"
-          bash ../toolkit/scripts/apply_bootweb_support.sh .
-          if compgen -G "staging_dir/toolchain-*/bin/*-gcc" >/dev/null; then
-            (set +o pipefail; yes "" | make target/linux/compile -j"$(nproc)") || make target/linux/compile -j"$(nproc)" < /dev/null
-          fi
-          (set +o pipefail; yes "" | make -j"$(nproc)") || make -j"$(nproc)" < /dev/null
-
-          mkdir -p ../release_assets
-          cp -v bin/targets/zte/zx279133/*g7615av5*initramfs*.itb ../release_assets/zwrt-g7615av5-transit-initramfs.itb
-
-      - name: 阶段二：编译完整版（无 iStore，复用工具链与内核）
+      - name: 编译完整版
         run: |
           cd zwrt
 
@@ -171,7 +143,6 @@ jobs:
           # Stage custom rootfs overlay (files/ + files-full/: tuning, FTTR master on by default)
           (export BUILD_DIR="$PWD"; . ../toolkit/scripts/wsl_build_common.sh; zwrt_stage_overlay files files-full)
 
-          cp feeds.conf.orig feeds.conf.default
           cat >> feeds.conf.default <<'EOF'
           src-git third https://github.com/jjm2473/openwrt-third.git;main
           EOF
@@ -203,6 +174,7 @@ jobs:
           (set +o pipefail; yes "" | make target/linux/compile -j"$(nproc)") || make target/linux/compile -j"$(nproc)" < /dev/null
           make -j"$(nproc)" < /dev/null
 
+          mkdir -p ../release_assets
           cp -v bin/targets/zte/zx279133/*g7615av5*squashfs-sysupgrade.bin ../release_assets/zwrt-g7615av5-full-squashfs-sysupgrade.bin
           cp -v bin/targets/zte/zx279133/*g7615av5*.manifest ../release_assets/zwrt-g7615av5-full.manifest
 
@@ -257,11 +229,10 @@ jobs:
           ## ZWRT for ZTE ZXHN G7615AV5 (${TAG})
 
           - **源码**：\`vhu231/ZWRT-Mod@next\`（fxfall/ZWRT 的修改版）(\`${UPSTREAM_SHA}\`: ${UPSTREAM_MSG})
-          - **构建模式**：高大全版（主光猫，不含 iStore，1 MiB SquashFS XZ 块压缩）+ 阶段 1 过渡 \`initramfs.itb\`
+          - **构建模式**：高大全版（主光猫，不含 iStore，1 MiB SquashFS XZ 块压缩）
 
           ### 资产清单
           - \`zwrt-g7615av5-full-squashfs-sysupgrade.bin\` — **高大全版**（含 Design/Argon/WinBox 多主题、IPTV、Prism、FlowProxy、Diskman、Samba4、CIFS、VSFTPD、FileTransfer、TTYD、DDNS、UPnP、WOL、usteer、一键释放内存、Vlmcsd KMS、OpenVPN Server、NPU 行为审计、Lumen、USB 自动挂载与共享、ZRAM lzo-rle、br-lan 组播 raw_prerouting NOTRACK 优化、内置 \`zte-boot\` 与 BootWeb 统一 185 MiB UBI 在线 \`sysupgrade\` 支持；不含 iStore 与高危 CPU 调频插件）
-          - \`zwrt-g7615av5-transit-initramfs.itb\` — 传统两阶段模式过渡内存镜像
           - `SHA256SUMS.txt`
           EOF
           )
@@ -279,7 +250,6 @@ jobs:
           cd toolkit
           rm -rf firmware/full
 
-          cp -f ../release_assets/zwrt-g7615av5-transit-initramfs.itb firmware/zwrt-zte-zx279133-zte_g7615av5-initramfs.itb
           cp -f ../release_assets/zwrt-g7615av5-full-squashfs-sysupgrade.bin firmware/zwrt-zte-zx279133-zte_g7615av5-squashfs-sysupgrade.bin
           cp -f ../release_assets/zwrt-g7615av5-full.manifest firmware/zwrt-zte-zx279133-zte_g7615av5.manifest
           (cd firmware && sha256sum zwrt-* > sha256sums)
