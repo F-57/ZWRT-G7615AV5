@@ -168,8 +168,15 @@ jobs:
           WBEOF
           chmod 0755 package/luci-theme-winbox/root/etc/uci-defaults/30_luci-theme-winbox
 
-          # Stage custom rootfs overlay (files/ + files-full/: tuning, FTTR master on by default)
-          (export BUILD_DIR="$PWD"; . ../toolkit/scripts/wsl_build_common.sh; zwrt_stage_overlay files files-full)
+          # Stage custom rootfs overlay from repo-root setting files (tuning, FTTR master on by default)
+          rm -rf files
+          mkdir -p files/etc/uci-defaults files/usr/share/nftables.d/chain-post/raw_prerouting files/www/luci-static/resources/winbox
+          cp ../toolkit/95-zwrt-g7615av5-tuning ../toolkit/80-zwrt-zmesh-edition ../toolkit/98-zwrt-fttr-master files/etc/uci-defaults/
+          cp ../toolkit/20-lan-multicast-notrack.nft files/usr/share/nftables.d/chain-post/raw_prerouting/
+          cp ../toolkit/addons.json files/www/luci-static/resources/winbox/
+          find files -type d -exec chmod 0755 {} +
+          find files -type f -exec chmod 0644 {} +
+          chmod 0755 files/etc/uci-defaults/*
 
           cp feeds.conf.orig feeds.conf.default
           cat >> feeds.conf.default <<'EOF'
@@ -343,13 +350,8 @@ jobs:
             zwrt/staging_dir/toolchain-*
           key: ${{ steps.cache-toolchain.outputs.cache-primary-key }}
 
-      - name: 打包刷机工具并生成校验文件
+      - name: 生成校验文件
         run: |
-          cp -v toolkit/tools/zteOnu.exe release_assets/zteOnu-v3-windows-amd64.exe
-          cp -v toolkit/tools/mtd_flash_aarch64 release_assets/mtd_flash_aarch64
-          cp -v toolkit/tools/bootweb-g7615av5.uImage release_assets/bootweb-g7615av5.uImage
-          cp -v toolkit/tools/zx_bootweb_ctl release_assets/zx_bootweb_ctl
-          cp -v "toolkit/tools/ZTE-BootWeb刷机工具.exe" release_assets/ZTE-BootWeb-flasher-windows.exe
           cd release_assets
           sha256sum * > SHA256SUMS.txt
           ls -lh
@@ -377,9 +379,8 @@ jobs:
 
           ### 资产清单
           - \`zwrt-g7615av5-full-squashfs-sysupgrade.bin\` — **高大全版**（含 Design/Argon/WinBox 多主题、IPTV、Prism、FlowProxy、Diskman、Samba4、CIFS、VSFTPD、FileTransfer、TTYD、DDNS、UPnP、WOL、usteer、一键释放内存、Vlmcsd KMS、OpenVPN Server、NPU 行为审计、Lumen、USB 自动挂载与共享、ZRAM lzo-rle、br-lan 组播 raw_prerouting NOTRACK 优化、内置 \`zte-boot\` 与 BootWeb 统一 185 MiB UBI 在线 \`sysupgrade\` 支持；不含 iStore 与高危 CPU 调频插件）
-          - \`bootweb-g7615av5.uImage\` / \`zx_bootweb_ctl\` / \`ZTE-BootWeb-flasher-windows.exe\` — **ZTE-BootWeb 网页版 U-Boot 免拆恢复台与 Windows 刷机工具**（安装于空闲 \`mtd6\` \`middle\`，只读保留原厂 \`kernel1\`）
           - \`zwrt-g7615av5-transit-initramfs.itb\` — 传统两阶段模式过渡内存镜像
-          - \`zteOnu-v3-windows-amd64.exe\` / \`mtd_flash_aarch64\` / \`SHA256SUMS.txt\`
+          - `SHA256SUMS.txt`
           EOF
           )
           if gh release view "${TAG}" >/dev/null 2>&1; then
