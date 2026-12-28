@@ -168,15 +168,8 @@ jobs:
           WBEOF
           chmod 0755 package/luci-theme-winbox/root/etc/uci-defaults/30_luci-theme-winbox
 
-          # Stage custom rootfs overlay from repo-root setting files (tuning, FTTR master on by default)
-          rm -rf files
-          mkdir -p files/etc/uci-defaults files/usr/share/nftables.d/chain-post/raw_prerouting files/www/luci-static/resources/winbox
-          cp ../toolkit/95-zwrt-g7615av5-tuning ../toolkit/80-zwrt-zmesh-edition ../toolkit/98-zwrt-fttr-master files/etc/uci-defaults/
-          cp ../toolkit/20-lan-multicast-notrack.nft files/usr/share/nftables.d/chain-post/raw_prerouting/
-          cp ../toolkit/addons.json files/www/luci-static/resources/winbox/
-          find files -type d -exec chmod 0755 {} +
-          find files -type f -exec chmod 0644 {} +
-          chmod 0755 files/etc/uci-defaults/*
+          # Stage custom rootfs overlay (files/ + files-full/: tuning, FTTR master on by default)
+          (export BUILD_DIR="$PWD"; . ../toolkit/scripts/wsl_build_common.sh; zwrt_stage_overlay files files-full)
 
           cp feeds.conf.orig feeds.conf.default
           cat >> feeds.conf.default <<'EOF'
