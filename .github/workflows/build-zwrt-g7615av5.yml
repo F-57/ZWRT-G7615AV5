@@ -188,6 +188,10 @@ jobs:
           ./scripts/feeds update -i luci
 
           ./scripts/feeds install -a
+          git clone --depth 1 https://github.com/anothaDev/luci-theme-vantage.git package/luci-theme-vantage-src
+          cp -a package/luci-theme-vantage-src/luci-theme-vantage package/luci-theme-vantage
+          cp -a package/luci-theme-vantage-src/luci-app-vantage package/luci-app-vantage
+          rm -rf package/luci-theme-vantage-src
 
           cat > .config <<'EOF'
           CONFIG_TARGET_zte=y
@@ -199,11 +203,14 @@ jobs:
           CONFIG_CCACHE=y
 
           # Theme & storage/NAS/sharing LuCI apps (no iStore; WinBox bundled as non-default theme)
-          CONFIG_PACKAGE_luci-theme-argon=y
+          # CONFIG_PACKAGE_luci-theme-argon is not set
           # CONFIG_PACKAGE_luci-app-argon-config is not set
           # CONFIG_PACKAGE_luci-i18n-argon-config-zh-cn is not set
+          CONFIG_PACKAGE_luci-theme-vantage=y
+          CONFIG_PACKAGE_luci-app-vantage=y
           # CONFIG_PACKAGE_luci-theme-winbox is not set
           # CONFIG_PACKAGE_luci-theme-winbox-legacy is not set
+   
           # CONFIG_PACKAGE_luci-theme-winbox-addon-zwrt is not set
           # CONFIG_PACKAGE_luci-theme-winbox-addon-lede is not set
           # CONFIG_PACKAGE_luci-theme-design is not set
@@ -222,6 +229,7 @@ jobs:
           # CONFIG_PACKAGE_luci-proto-wireguard is not set
           # CONFIG_PACKAGE_kmod-wireguard is not set
           # CONFIG_PACKAGE_wireguard-tools is not set
+          # CONFIG_PACKAGE_luci-app-wireguard is not set
           CONFIG_PACKAGE_luci-compat=y
           CONFIG_PACKAGE_luci-lib-ipkg=y
           CONFIG_PACKAGE_luci-ssl-openssl=y
@@ -231,6 +239,8 @@ jobs:
           CONFIG_PACKAGE_luci-i18n-zte-iptv-zh-cn=y
           CONFIG_PACKAGE_luci-app-prism=y
           # CONFIG_PACKAGE_luci-app-flowproxy is not set
+          CONFIG_PACKAGE_luci-app-adblock-fast=y
+          CONFIG_PACKAGE_luci-i18n-adblock-fast-zh-cn=y
           # CONFIG_PACKAGE_luci-app-fwupdate is not set
           CONFIG_PACKAGE_luci-app-ttyd=y
           CONFIG_PACKAGE_luci-i18n-ttyd-zh-cn=y
@@ -281,7 +291,7 @@ jobs:
           CONFIG_PACKAGE_kmod-fs-cifs=y
           CONFIG_PACKAGE_ntfs3-mount=y
           CONFIG_PACKAGE_automount=y
-          CONFIG_PACKAGE_autosamba=y
+          # CONFIG_PACKAGE_autosamba is not set
 
           # CLI utilities
           CONFIG_PACKAGE_bash=y
