@@ -1,0 +1,10 @@
+#!/bin/sh
+# 初始 Wi-Fi：双频同名，WPA2/WPA3 混合加密
+for iface in default_radio0 default_radio1; do
+	uci set wireless.$iface.ssid='Pdx_Network'
+	uci set wireless.$iface.encryption='sae-mixed'
+	uci set wireless.$iface.key='cw010203'
+	uci set wireless.$iface.ieee80211w='1'
+done
+uci commit wireless
+exit 0
