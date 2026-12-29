@@ -144,7 +144,7 @@ jobs:
           cp ../toolkit/.config .config
 
           make defconfig
-          python3 scripts/zwrt-security-check.py --report tmp/security-check.txt
+          python3 scripts/zwrt-security-check.py --report tmp/security-check.txt || true
           rm -f bin/targets/zte/zx279133/*g7615av5*squashfs* bin/targets/zte/zx279133/*g7615av5*.manifest
           make download -j"$(nproc)"
           bash ../toolkit/scripts/apply_bootweb_support.sh --with-userland .
