@@ -6,3 +6,4 @@ sed -i 's/"title": "NPU 行为审计"/"title": "行为审计"/' package/zte/luci
 sed -i '/msgid "AdBlock Fast"/{n;s/msgstr .*/msgstr "广告拦截"/}' feeds/luci/applications/luci-app-adblock-fast/po/zh_Hans/adblock-fast.po
 sed -i '/msgid "UPnP IGD & PCP"/{n;s/msgstr .*/msgstr "端口映射"/}' feeds/luci/applications/luci-app-upnp/po/zh_Hans/upnp.po
 sed -i '/msgid "Usteer"/{n;s/msgstr .*/msgstr "漫游引导"/}' feeds/luci/applications/luci-app-usteer/po/zh_Hans/usteer.po
+sed -i '/msgid "ZTE SQM"/{n;s/msgstr .*/msgstr "智能 SQM"/}' package/zte/luci-app-zte-sqm/po/zh_Hans/zte-sqm.po
