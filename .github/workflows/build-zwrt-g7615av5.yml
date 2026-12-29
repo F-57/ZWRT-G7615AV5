@@ -138,6 +138,8 @@ jobs:
           cp -a package/luci-theme-vantage-src/luci-app-vantage package/luci-app-vantage
           rm -rf package/luci-theme-vantage-src
 
+          # 删除上游 target.mk 默认包中的 WireGuard 三项，避免默认带入
+          sed -i '/kmod-wireguard/d; /wireguard-tools/d; /luci-proto-wireguard/d' target/linux/zte/zx279133/target.mk
           cp ../toolkit/.config .config
 
           make defconfig
