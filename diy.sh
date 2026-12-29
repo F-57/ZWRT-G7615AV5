@@ -5,3 +5,4 @@ sed -i 's/"title": "Lumen"/"title": "动态域名"/' package/fxfall/luci-app-lum
 sed -i 's/"title": "NPU 行为审计"/"title": "行为审计"/' package/zte/luci-app-zte-audit/root/usr/share/luci/menu.d/luci-app-zte-audit.json
 sed -i '/msgid "AdBlock Fast"/{n;s/msgstr .*/msgstr "广告拦截"/}' feeds/luci/applications/luci-app-adblock-fast/po/zh_Hans/adblock-fast.po
 sed -i '/msgid "UPnP IGD & PCP"/{n;s/msgstr .*/msgstr "端口映射"/}' feeds/luci/applications/luci-app-upnp/po/zh_Hans/upnp.po
+sed -i '/msgid "Usteer"/{n;s/msgstr .*/msgstr "漫游引导"/}' feeds/luci/applications/luci-app-usteer/po/zh_Hans/usteer.po
