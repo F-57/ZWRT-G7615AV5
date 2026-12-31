@@ -99,11 +99,13 @@ jobs:
             zwrt/staging_dir/hostpkg
             zwrt/staging_dir/toolchain-*
           key: zwrt-toolchain-g7615av5-${{ hashFiles('zwrt/tools/**', 'zwrt/toolchain/**', 'zwrt/include/toolchain-build.mk') }}
+          restore-keys: |
+              zwrt-toolchain-g7615av5-
 
       - name: 配置 ccache 并刷新工具链标记
         run: |
           mkdir -p zwrt/.ccache
-          CCACHE_DIR="$PWD/zwrt/.ccache" ccache -M 2G
+          CCACHE_DIR="$PWD/zwrt/.ccache" ccache -M 5G
           CCACHE_DIR="$PWD/zwrt/.ccache" ccache -z
           if [ "${{ steps.cache-toolchain.outputs.cache-hit }}" = "true" ]; then
             echo "Toolchain cache hit! Refreshing stamp timestamps..."
