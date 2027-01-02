@@ -62,15 +62,15 @@ jobs:
           done
           sudo apt-get install -y "${AVAIL[@]}"
 
-      - name: 克隆 vhu231/ZWRT-Mod（next 分支）
+      - name: 克隆 vhu231/ZWRT-Mod（master 分支）
         run: |
-          git clone --depth 1 -b next https://github.com/vhu231/ZWRT-Mod.git zwrt
+          git clone --depth 1 -b master https://github.com/vhu231/ZWRT-Mod.git zwrt
           cd zwrt
           SHORT_SHA=$(git rev-parse --short=10 HEAD)
           COMMIT_MSG=$(git log -1 --pretty=%s)
           echo "UPSTREAM_SHA=${SHORT_SHA}" >> "$GITHUB_ENV"
           echo "UPSTREAM_MSG=${COMMIT_MSG}" >> "$GITHUB_ENV"
-          echo "Cloned vhu231/ZWRT-Mod@next (${SHORT_SHA}): ${COMMIT_MSG}"
+          echo "Cloned vhu231/ZWRT-Mod@master (${SHORT_SHA}): ${COMMIT_MSG}"
 
       - name: 恢复源码下载缓存
         id: cache-dl
@@ -208,7 +208,7 @@ jobs:
           NOTES=$(cat <<EOF
           ## ZWRT for ZTE ZXHN G7615AV5 (${TAG})
 
-          - **源码**：\`vhu231/ZWRT-Mod@next\`（fxfall/ZWRT 的修改版）(\`${UPSTREAM_SHA}\`: ${UPSTREAM_MSG})
+          - **源码**：\`vhu231/ZWRT-Mod@master\`（fxfall/ZWRT 的修改版）(\`${UPSTREAM_SHA}\`: ${UPSTREAM_MSG})
           - **构建模式**：高大全版（主光猫，不含 iStore，1 MiB SquashFS XZ 块压缩）
 
           ### 资产清单
